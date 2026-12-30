@@ -10,6 +10,8 @@ REST API for task management built with Java 17 and Spring Boot 3.4.x.
 - Spring Web
 - Bean Validation
 - Spring Boot Actuator
+- Spring Data JPA and H2
+- Liquibase
 - JUnit 5 and MockMvc
 
 ## Progress
@@ -17,7 +19,7 @@ REST API for task management built with Java 17 and Spring Boot 3.4.x.
 - [x] Step 1: In-memory task API and base `AGENTS.md`
 - [x] Step 2: JPA and persistent task storage
 - [ ] AGENTS.md optimization
-- [ ] Step 3: Liquibase migrations
+- [x] Step 3: Liquibase migrations
 - [ ] Step 4: JaCoCo coverage
 - [ ] Step 5: Path instructions and local `AGENTS.md`
 - [ ] Step 6: Agent Skills and MCP
