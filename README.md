@@ -15,7 +15,7 @@ REST API for task management built with Java 17 and Spring Boot 3.4.x.
 ## Progress
 
 - [x] Step 1: In-memory task API and base `AGENTS.md`
-- [ ] Step 2: JPA and persistent task storage
+- [x] Step 2: JPA and persistent task storage
 - [ ] AGENTS.md optimization
 - [ ] Step 3: Liquibase migrations
 - [ ] Step 4: JaCoCo coverage

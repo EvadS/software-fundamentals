@@ -11,6 +11,7 @@ public class SystemInfoController {
 
     @GetMapping("/api/system")
     public ResponseEntity<Map<String, String>> getSystemInfo() {
+
         return ResponseEntity.ok(Map.of(
                 "javaVersion", System.getProperty("java.version"),
                 "springProfile", System.getProperty("spring.profiles.active", "default")

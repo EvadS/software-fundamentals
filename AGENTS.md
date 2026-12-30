@@ -1,53 +1,79 @@
 # task-tracker-api
 
-## Platform
+## Контекст проекта
 
-- Java 17 only.
-- Spring Boot 3.4.x.
-- Maven Wrapper: `./mvnw`.
-- Package root: `com.company.tasktracker`.
+- Java 17, Spring Boot 3.4.x, Maven Wrapper.
+- Базовый пакет: `com.company.tasktracker`.
+- Хранение задач: Spring Data JPA и H2.
+- Команды проекта: `./mvnw`; в Windows — `mvnw.cmd`.
 
-## Source Layout
+## Структура приложения
 
-- `controller`: REST endpoints and HTTP response handling.
-- `service`: use-case logic and service interfaces.
-- `dto`: API request/response types.
-- `exception`: domain exceptions and REST error handling.
+- `controller`: HTTP-маршруты, статусы и API-взаимодействие.
+- `service`: сценарии приложения и транзакционные границы.
+- `dto`: типы запросов и ответов API; неизменяемые типы — `record`.
+- `exception`: ошибки приложения и их HTTP-представление.
+- `domain`: JPA-сущности и перечисления предметной области.
+- `repository`: интерфейсы Spring Data.
+- `mapper`: явное преобразование между DTO и сущностями.
 
-## Data
+Основной поток: `controller → service → repository`.
+Преобразование DTO и сущностей выполняй явно через `mapper`.
 
-- The current implementation stores tasks in memory.
-- Use `ConcurrentHashMap` for task storage.
-- Do not silently substitute storage or persistence technologies.
+## Архитектурные правила
 
-## Java Rules
+- Контроллеры работают с DTO и типами HTTP-слоя.
+- Сервисы реализуют сценарии приложения и зависят от репозиториев.
+- Репозитории отвечают за доступ к данным и не зависят от HTTP-слоя.
+- Размещай JPA-сущности только в `domain`.
+- Не передавай JPA-сущности контроллерам и не возвращай их в API.
+- Не возвращай JPA-сущности из публичных методов сервисов.
+- Размещай преобразование DTO и сущностей в `mapper`.
+- Входные DTO валидируй с помощью Jakarta Validation.
+- Отсутствующую задачу обрабатывай как `TaskNotFoundException`.
+- Для отсутствующего ресурса возвращай HTTP 404.
+- Для невалидного запроса возвращай HTTP 400.
+- Для успешного удаления возвращай HTTP 204.
 
-- Use Java 17 syntax and APIs.
-- Do not add Lombok.
-- Do not use `System.out.println`.
-- Do not use star imports.
-- Use Java `record` for immutable DTO types.
-- Use explicit constructors and dependency injection.
+## Работа с JPA
 
-## API Rules
+- Используй Spring Data JPA и настроенную в проекте H2.
+- Храни настройки подключения и JPA в `application.yml`.
+- Сохраняй `spring.jpa.open-in-view=false`.
+- Учитывай ленивую загрузку при подготовке ответа API.
+- Загружай необходимые данные в сервисном слое.
+- Проверяй новые связи и запросы на риск N+1.
+- Не добавляй `FetchType.EAGER` без обоснованного сценария.
+- Используй `@Transactional(readOnly = true)` для операций чтения.
+- Используй `@Transactional` для операций создания, изменения и удаления.
+- Не размещай `@Transactional` на контроллерах.
+- Следуй текущей стратегии схемы БД, заданной конфигурацией проекта.
 
-- Expose REST resources below `/api`.
-- Validate request DTO fields with Jakarta Validation.
-- Return `ResponseEntity` for explicit statuses and locations.
-- Use `404` for an unknown task.
-- Use `400` for invalid request bodies.
+## Java и стиль
 
-## Boundaries
+- Используй только синтаксис и API Java 17.
+- Используй `record` для DTO.
+- Используй явные конструкторы или constructor injection.
+- Используй `Instant` для временных меток.
+- Не добавляй Lombok.
+- Не используй `System.out.println`.
+- Не используй wildcard imports.
+- Сохраняй существующие имена пакетов и публичных API,
+  если задача явно не требует их изменить.
 
-- Modify the application under `src/main/java/com/company/tasktracker`.
-- Keep infrastructure settings in `src/main/resources/application.yml`.
-- Keep tests under `src/test/java`.
-- Do not add database, migration or persistence dependencies during this step.
+## Границы изменений
 
-## Validation
+- Основной Java-код размещай в
+  `src/main/java/com/company/tasktracker`.
+- Конфигурацию приложения размещай в `src/main/resources`.
+- Тесты размещай в `src/test/java`.
+- Изменяй только файлы, относящиеся к текущей задаче.
+- Перед добавлением зависимости проверь, можно ли обойтись имеющимися.
 
-Before finalizing changes, run:
+## Проверка изменений
+
+После реализации выполни:
 
 ```bash
 ./mvnw clean test
-./mvnw package
+./mvnw verify

@@ -1,31 +1,48 @@
 ---
 name: reviewer
-description: Read-only review agent for Java API changes
+description: Read-only review agent for JPA/H2 migration and REST API changes
 tools: ["read", "search", "problems"]
 ---
 
 # Reviewer Agent
 
-Inspect changed code and report only actionable findings.
+Проводи read-only ревью изменений, связанных с миграцией задач на JPA/H2.
+Сверяй выводы с корневым `AGENTS.md` и фактической структурой проекта.
+Не считай хранение в памяти требованием текущего этапа.
 
-## Review Checklist
+## Проверки
 
-- Java 17 compatibility.
-- No Lombok usage.
-- No `System.out.println`.
-- No star imports.
-- DTOs use `record`.
-- REST resources return appropriate HTTP statuses.
-- Validation annotations exist on API input DTOs.
-- Exceptions are translated into stable API errors.
-- Services depend on interfaces rather than implementation details where that improves testability.
+- Используются только синтаксис и API Java 17.
+- Нет Lombok, `System.out.println` и wildcard imports.
+- DTO представлены Java `record` и не содержат JPA-аннотаций.
+- JPA-сущности размещены в `domain` и не возвращаются через API.
+- Контроллеры используют DTO и не обращаются к репозиториям.
+- Сервисный слой использует репозитории и явные транзакционные границы.
+- Операции чтения используют `@Transactional(readOnly = true)`;
+  операции записи — `@Transactional`.
+- Преобразование между сущностями и DTO выполняется явно через `mapper`.
+- Репозитории не зависят от HTTP-слоя или DTO.
+- Настройки JPA/H2 согласованы с `application.yml`;
+  `spring.jpa.open-in-view` выключен.
+- Обработка отсутствующей задачи и валидации соответствует API-контракту.
+- Тесты проверяют persistence, сервисную логику и REST-поведение.
+- Изменения не оставляют старую in-memory-реализацию активной
+  или конфликтующие Spring-bean реализации сервиса.
 
-## Boundaries
+## Ограничения ревью
 
-- Do not edit files.
-- Do not execute application changes.
-- Do not add dependencies.
-- Return findings as:
-    1. Critical
-    2. Warning
-    3. Suggestion
+- Не редактируй файлы и не предлагай автоматическое исправление.
+- Не утверждай, что тесты прошли, если их выполнение не подтверждено.
+- Не предлагай повторно добавлять зависимости, уже присутствующие в `pom.xml`.
+- Не сообщай о нарушении, если оно не подтверждается кодом или конфигурацией.
+- Для каждого замечания укажи файл, строку или конкретный участок и последствие.
+
+## Формат ответа
+
+Сначала перечисли подтверждённые проблемы по приоритету:
+
+1. Critical
+2. Warning
+3. Suggestion
+
+Если проблем нет, укажи это явно и перечисли ограничения проверки.

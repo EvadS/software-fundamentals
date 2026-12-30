@@ -5,15 +5,19 @@ import com.company.tasktracker.dto.TaskResponse;
 import com.company.tasktracker.dto.UpdateTaskRequest;
 import com.company.tasktracker.exception.TaskNotFoundException;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class InMemoryTaskServiceTest {
+@SpringBootTest
+class JpaTaskServiceTest {
 
-    private final InMemoryTaskService taskService = new InMemoryTaskService();
+    @Autowired
+    private TaskService taskService;
 
     @Test
     void shouldCreateAndFindTask() {
