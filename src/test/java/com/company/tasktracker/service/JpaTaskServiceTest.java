@@ -103,4 +103,15 @@ class JpaTaskServiceTest {
                 () -> taskService.findById("missing")
         );
     }
+
+    @Test
+    void shouldThrowWhenUpdatingUnknownTask() {
+        assertThrows(
+                TaskNotFoundException.class,
+                () -> taskService.update(
+                        "missing",
+                        new UpdateTaskRequest("Title", "Description", false, null)
+                )
+        );
+    }
 }

@@ -128,6 +128,24 @@ class TaskControllerTest {
     }
 
     @Test
+    void shouldReturnNotFoundWhenUpdatingUnknownTask() throws Exception {
+        mockMvc.perform(put("/api/tasks/missing")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Missing task",
+                                  "description": "Should not be created",
+                                  "completed": false
+                                }
+                                """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+
+        mockMvc.perform(get("/api/tasks/missing"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void shouldReturnOnlyIncompleteTasksByDefault() throws Exception {
         String activeId = createTaskAndExtractId("Active task");
         String completedId = createTaskAndExtractId("Completed task");
