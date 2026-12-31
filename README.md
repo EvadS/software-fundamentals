@@ -41,7 +41,7 @@ REST API for task management built with Java 17 and Spring Boot 3.4.x.
 - [x] Step 3: Liquibase migrations
 - [x] Step 4: JaCoCo coverage
 - [x] Step 5: Path instructions and local `AGENTS.md`
-- [ ] Step 6: Agent Skills and MCP
+- [x] Step 6: Agent Skills (`add-crud-entity`, `create-liquibase-migration`) and MCP
 - [ ] Step 7: Cloud Coding Agent and pull request review
 - [ ] Step 8: Organization-level configuration
 
