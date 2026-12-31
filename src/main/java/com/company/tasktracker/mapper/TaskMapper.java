@@ -13,6 +13,8 @@ public class TaskMapper {
                 entity.getTitle(),
                 entity.getDescription(),
                 entity.isCompleted(),
+                entity.getDueDate(),
+                entity.getCompletedDate(),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()
         );

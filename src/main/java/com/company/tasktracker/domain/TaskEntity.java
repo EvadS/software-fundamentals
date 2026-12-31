@@ -6,6 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "tasks")
@@ -24,6 +25,12 @@ public class TaskEntity {
     @Column(nullable = false)
     private boolean completed;
 
+    @Column(name = "due_date")
+    private LocalDate dueDate;
+
+    @Column(name = "completed_date")
+    private LocalDate completedDate;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -38,6 +45,8 @@ public class TaskEntity {
             String title,
             String description,
             boolean completed,
+            LocalDate dueDate,
+            LocalDate completedDate,
             Instant createdAt,
             Instant updatedAt
     ) {
@@ -45,6 +54,8 @@ public class TaskEntity {
         this.title = title;
         this.description = description;
         this.completed = completed;
+        this.dueDate = dueDate;
+        this.completedDate = completedDate;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -65,6 +76,14 @@ public class TaskEntity {
         return completed;
     }
 
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public LocalDate getCompletedDate() {
+        return completedDate;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }
@@ -73,10 +92,19 @@ public class TaskEntity {
         return updatedAt;
     }
 
-    public void updateFrom(String title, String description, boolean completed, Instant updatedAt) {
+    public void updateFrom(
+            String title,
+            String description,
+            boolean completed,
+            LocalDate dueDate,
+            LocalDate completedDate,
+            Instant updatedAt
+    ) {
         this.title = title;
         this.description = description;
         this.completed = completed;
+        this.dueDate = dueDate;
+        this.completedDate = completedDate;
         this.updatedAt = updatedAt;
     }
 }

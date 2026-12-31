@@ -35,6 +35,9 @@ class LiquibaseMigrationTest {
                 assertTaskSchema(connection);
 
                 liquibase.rollback(1, new Contexts(), new LabelExpression());
+                assertTaskSchemaAfterLatestRollback(connection);
+
+                liquibase.rollback(1, new Contexts(), new LabelExpression());
                 assertFalse(tableExists(connection, "TASKS"));
 
                 liquibase.update(new Contexts(), new LabelExpression());
@@ -55,12 +58,14 @@ class LiquibaseMigrationTest {
                 ));
             }
         }
-        assertEquals(6, columns.size());
+        assertEquals(8, columns.size());
         assertEquals(new Column(Types.VARCHAR, 36, false), columns.get("ID"));
         assertEquals(new Column(Types.VARCHAR, 100, false), columns.get("TITLE"));
         assertEquals(new Column(Types.VARCHAR, 500, true), columns.get("DESCRIPTION"));
         assertEquals(Types.BOOLEAN, columns.get("COMPLETED").type());
         assertFalse(columns.get("COMPLETED").nullable());
+        assertEquals(new Column(Types.DATE, 10, true), columns.get("DUE_DATE"));
+        assertEquals(new Column(Types.DATE, 10, true), columns.get("COMPLETED_DATE"));
         assertEquals(Types.TIMESTAMP_WITH_TIMEZONE, columns.get("CREATED_AT").type());
         assertFalse(columns.get("CREATED_AT").nullable());
         assertEquals(Types.TIMESTAMP_WITH_TIMEZONE, columns.get("UPDATED_AT").type());
@@ -77,6 +82,23 @@ class LiquibaseMigrationTest {
         try (ResultSet result = connection.getMetaData().getTables(null, "PUBLIC", tableName, new String[]{"BASE TABLE"})) {
             return result.next();
         }
+    }
+
+    private void assertTaskSchemaAfterLatestRollback(Connection connection) throws Exception {
+        assertTrue(tableExists(connection, "TASKS"));
+        Map<String, Column> columns = new HashMap<>();
+        try (ResultSet result = connection.getMetaData().getColumns(null, "PUBLIC", "TASKS", null)) {
+            while (result.next()) {
+                columns.put(result.getString("COLUMN_NAME"), new Column(
+                        result.getInt("DATA_TYPE"),
+                        result.getInt("COLUMN_SIZE"),
+                        result.getInt("NULLABLE") == DatabaseMetaData.columnNullable
+                ));
+            }
+        }
+        assertEquals(6, columns.size());
+        assertFalse(columns.containsKey("DUE_DATE"));
+        assertFalse(columns.containsKey("COMPLETED_DATE"));
     }
 
     private record Column(int type, int size, boolean nullable) {

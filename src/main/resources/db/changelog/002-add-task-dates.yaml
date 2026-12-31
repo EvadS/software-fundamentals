@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-add-task-dates
+      author: task-tracker
+      changes:
+        - addColumn:
+            tableName: tasks
+            columns:
+              - column:
+                  name: due_date
+                  type: date
+              - column:
+                  name: completed_date
+                  type: date
+      rollback:
+        - dropColumn:
+            tableName: tasks
+            columnName: completed_date
+        - dropColumn:
+            tableName: tasks
+            columnName: due_date

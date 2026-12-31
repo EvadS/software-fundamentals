@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,6 +36,8 @@ public class JpaTaskService implements TaskService {
                 request.title(),
                 request.description(),
                 false,
+                request.dueDate(),
+                null,
                 now,
                 now
         );
@@ -70,6 +73,8 @@ public class JpaTaskService implements TaskService {
                 request.title(),
                 request.description(),
                 request.completed(),
+                request.dueDate(),
+                request.completed() ? LocalDate.now() : null,
                 Instant.now()
         );
 

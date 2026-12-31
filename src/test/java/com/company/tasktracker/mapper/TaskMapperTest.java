@@ -5,6 +5,7 @@ import com.company.tasktracker.dto.TaskResponse;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,6 +21,8 @@ class TaskMapperTest {
                 "Title",
                 "Description",
                 true,
+                LocalDate.parse("2026-01-03"),
+                LocalDate.parse("2026-01-02"),
                 createdAt,
                 updatedAt
         );
@@ -31,6 +34,8 @@ class TaskMapperTest {
         assertEquals("Title", response.title());
         assertEquals("Description", response.description());
         assertTrue(response.completed());
+        assertEquals(LocalDate.parse("2026-01-03"), response.dueDate());
+        assertEquals(LocalDate.parse("2026-01-02"), response.completedDate());
         assertEquals(createdAt, response.createdAt());
         assertEquals(updatedAt, response.updatedAt());
     }

@@ -29,13 +29,16 @@ class TaskControllerTest {
                         .content("""
                                 {
                                   "title": "Write tests",
-                                  "description": "Cover REST API"
+                                  "description": "Cover REST API",
+                                  "dueDate": "2026-02-01"
                                 }
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.title").value("Write tests"))
-                .andExpect(jsonPath("$.completed").value(false));
+                .andExpect(jsonPath("$.completed").value(false))
+                .andExpect(jsonPath("$.dueDate").value("2026-02-01"))
+                .andExpect(jsonPath("$.completedDate").isEmpty());
     }
 
     @Test
@@ -109,11 +112,14 @@ class TaskControllerTest {
                                 {
                                   "title": "Completed title",
                                   "description": "Updated",
-                                  "completed": true
+                                  "completed": true,
+                                  "dueDate": "2026-03-10"
                                 }
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Completed title"))
-                .andExpect(jsonPath("$.completed").value(true));
+                .andExpect(jsonPath("$.completed").value(true))
+                .andExpect(jsonPath("$.dueDate").value("2026-03-10"))
+                .andExpect(jsonPath("$.completedDate").isNotEmpty());
     }
 }
