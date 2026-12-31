@@ -47,9 +47,11 @@ public class JpaTaskService implements TaskService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<TaskResponse> findAll() {
-        return taskRepository
-                .findAll(Sort.by(Sort.Direction.DESC, "createdAt"))
+    public List<TaskResponse> findAll(boolean includeCompleted) {
+        List<TaskEntity> tasks = includeCompleted
+                ? taskRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"))
+                : taskRepository.findByCompletedFalse(Sort.by(Sort.Direction.DESC, "createdAt"));
+        return tasks
                 .stream()
                 .map(taskMapper::toResponse)
                 .toList();

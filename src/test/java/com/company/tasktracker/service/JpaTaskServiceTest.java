@@ -77,6 +77,26 @@ class JpaTaskServiceTest {
     }
 
     @Test
+    void shouldFilterCompletedTasksByDefaultAndIncludeWhenRequested() {
+        TaskResponse active = taskService.create(
+                new CreateTaskRequest("Active", null, null)
+        );
+        TaskResponse toComplete = taskService.create(
+                new CreateTaskRequest("To complete", null, null)
+        );
+        taskService.update(
+                toComplete.id(),
+                new UpdateTaskRequest("To complete", null, true, null)
+        );
+
+        assertTrue(taskService.findAll().stream().anyMatch(task -> task.id().equals(active.id())));
+        assertFalse(taskService.findAll().stream().anyMatch(task -> task.id().equals(toComplete.id())));
+
+        assertTrue(taskService.findAll(true).stream().anyMatch(task -> task.id().equals(active.id())));
+        assertTrue(taskService.findAll(true).stream().anyMatch(task -> task.id().equals(toComplete.id())));
+    }
+
+    @Test
     void shouldThrowForUnknownTask() {
         assertThrows(
                 TaskNotFoundException.class,

@@ -6,6 +6,10 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -121,5 +125,67 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.completed").value(true))
                 .andExpect(jsonPath("$.dueDate").value("2026-03-10"))
                 .andExpect(jsonPath("$.completedDate").isNotEmpty());
+    }
+
+    @Test
+    void shouldReturnOnlyIncompleteTasksByDefault() throws Exception {
+        String activeId = createTaskAndExtractId("Active task");
+        String completedId = createTaskAndExtractId("Completed task");
+
+        mockMvc.perform(put("/api/tasks/" + completedId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Completed task",
+                                  "description": null,
+                                  "completed": true
+                                }
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/tasks"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id").value(hasItem(activeId)))
+                .andExpect(jsonPath("$[*].id").value(not(hasItem(completedId))));
+    }
+
+    @Test
+    void shouldIncludeCompletedTasksWhenRequested() throws Exception {
+        String activeId = createTaskAndExtractId("Another active task");
+        String completedId = createTaskAndExtractId("Another completed task");
+
+        mockMvc.perform(put("/api/tasks/" + completedId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Another completed task",
+                                  "description": null,
+                                  "completed": true
+                                }
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/tasks?includeCompleted=true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id").value(hasItem(activeId)))
+                .andExpect(jsonPath("$[*].id").value(hasItem(completedId)));
+    }
+
+    private String createTaskAndExtractId(String title) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "%s"
+                                }
+                                """.formatted(title)))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        String location = result.getResponse().getHeader("Location");
+        if (location == null) {
+            throw new AssertionError("Location header is missing");
+        }
+        return location.substring(location.lastIndexOf('/') + 1);
     }
 }

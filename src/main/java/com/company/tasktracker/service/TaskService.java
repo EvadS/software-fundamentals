@@ -10,7 +10,11 @@ public interface TaskService {
 
     TaskResponse create(CreateTaskRequest request);
 
-    List<TaskResponse> findAll();
+    default List<TaskResponse> findAll() {
+        return findAll(false);
+    }
+
+    List<TaskResponse> findAll(boolean includeCompleted);
 
     TaskResponse findById(String id);
 
